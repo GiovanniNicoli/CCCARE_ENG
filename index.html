@@ -49,9 +49,9 @@
   <body class="bg-slate-900 text-white">
     <div id="root"></div>
 
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.6/babel.min.js"></script>
 
     <script type="text/babel">
 // --- CONSTANTS ---
@@ -1076,7 +1076,23 @@ const App = () => {
             try { 
                 const data = JSON.parse(e.target.result); 
                 if (!data.videoFilename || !Array.isArray(data.turns)) throw new Error("Invalid session file format."); 
-                setTurns(data.turns); 
+                // Sostituisci la vecchia riga "setTurns(data.turns);" con questo blocco:
+                const patchedTurns = data.turns.map((turn, index) => {
+                    const newTurn = turn.id ? { ...turn } : { ...turn, id: Date.now() + index };
+                    
+                    if (!newTurn.classification) {
+                        newTurn.classification = {
+                            parentCommunication: {},
+                            communicationMode: "",
+                            vocalizationType: ""
+                        };
+                    } else if (!newTurn.classification.parentCommunication) {
+                        newTurn.classification.parentCommunication = {};
+                    }
+                    return newTurn;
+                });
+
+                setTurns(patchedTurns);
                 if (data.childName) setChildName(data.childName);
                 alert(`Session for "${data.videoFilename}" loaded. Please load the correct video file if it's part of this session.`); 
             } catch (error) { 
